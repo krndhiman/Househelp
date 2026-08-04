@@ -90,6 +90,8 @@ export default function Navbar({
       : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200 shadow-sm'
   }`;
 
+  const logoSrc = `${import.meta.env.BASE_URL}app-icon.svg`;
+
   return (
     <header className={`sticky top-0 z-40 w-full border-b transition-colors ${
       isDark ? 'bg-[#161F32]/95 border-slate-800' : 'bg-white/95 border-slate-200 shadow-sm'
@@ -105,7 +107,7 @@ export default function Navbar({
             className="flex items-center gap-3 cursor-pointer group"
           >
             <img 
-              src="/app-icon.svg" 
+              src={logoSrc} 
               alt="Househelp Icon" 
               className="w-11 h-11 rounded-xl shadow-md shadow-emerald-500/20 shrink-0 group-hover:scale-105 transition-transform" 
             />
