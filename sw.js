@@ -1,11 +1,14 @@
 // Service Worker for Househelp Attendance Tracker PWA
-const CACHE_NAME = 'househelp-v2';
+const CACHE_NAME = 'househelp-v3';
 
 const STATIC_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './app-icon.svg'
+  './app-icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png'
 ];
 
 // Install Event - Cache Core Assets
