@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Premium Deep Emerald Green Gradient (Non-Blue) -->
+    <linearGradient id="emeraldBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#022C22" />
+      <stop offset="45%" stop-color="#064E3B" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+
+    <!-- Soft Drop Shadow Filter -->
+    <filter id="cardShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#022C22" flood-opacity="0.45" />
+    </filter>
+  </defs>
+
+  <!-- Main Rounded Squircle Container -->
+  <rect x="32" y="32" width="448" height="448" rx="120" fill="url(#emeraldBgGrad)" filter="url(#cardShadow)" />
+
+  <!-- Outer Decorative Halo Ring -->
+  <rect x="32" y="32" width="448" height="448" rx="120" fill="none" stroke="#34D399" stroke-opacity="0.25" stroke-width="6" />
+
+  <!-- Pure Geometric House Emblem (No Checkmark) -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Roof Arc -->
+    <path d="M 128 260 L 256 156 L 384 260" />
+    <!-- Main House Body -->
+    <path d="M 164 230 V 368 C 164 377.9 172.1 386 182 386 H 330 C 339.9 386 348 377.9 348 368 V 230" />
+    <!-- Central Welcoming Entrance Door -->
+    <path d="M 224 386 V 304 C 224 286.3 238.3 272 256 272 C 273.7 272 288 286.3 288 304 V 386" />
+  </g>
+</svg>
