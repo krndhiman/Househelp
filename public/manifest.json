@@ -1,0 +1,27 @@
+{
+  "name": "Househelp Attendance Tracker",
+  "short_name": "Househelp",
+  "description": "1-Tap Attendance & Shift-wise Salary Tracker for Domestic Helpers",
+  "start_url": "/",
+  "id": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0066FF",
+  "lang": "hi",
+  "categories": ["productivity", "utilities", "finance"],
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/app-icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
