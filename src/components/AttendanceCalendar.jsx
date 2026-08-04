@@ -44,155 +44,157 @@ export default function AttendanceCalendar({
 
   const daysArray = Array.from({ length: daysInMonth }, (_, i) => i + 1);
 
-  // Month Grid View - Devanagari, Morning Amber / Evening Blue, White Font, NO EMOJIS
+  // Month Grid View - Fits 100% of Screen Width on All Mobile Devices (NO Horizontal Scroll)
   const renderGridView = () => {
     const firstDayDate = new Date(year, month, 1);
     const firstDayIndex = firstDayDate.getDay();
     const emptyCells = Array.from({ length: firstDayIndex }, (_, i) => i);
 
     return (
-      <div className="overflow-x-auto pb-2">
-        <div className="min-w-[540px]">
-          {/* Weekday Column Headers */}
-          <div className="grid grid-cols-7 gap-2.5 mb-3 text-center text-xs font-extrabold tracking-wider">
-            {weekDays.map((wd, i) => (
+      <div className="w-full">
+        {/* 7-Column Weekday Headers */}
+        <div className="grid grid-cols-7 gap-1 sm:gap-2.5 mb-2 sm:mb-3 text-center text-[10px] sm:text-xs font-extrabold tracking-tight sm:tracking-wider">
+          {weekDays.map((wd, i) => (
+            <div
+              key={i}
+              className={`py-1.5 sm:py-2 rounded-lg sm:rounded-xl border ${
+                i === 0 || i === 6
+                  ? (isDark ? 'bg-amber-950/30 border-amber-500/40 text-amber-400' : 'bg-amber-50 border-amber-200 text-amber-900')
+                  : (isDark ? 'bg-slate-900 border-slate-800 text-slate-300' : 'bg-slate-100 border-slate-200 text-slate-700')
+              }`}
+            >
+              {wd}
+            </div>
+          ))}
+        </div>
+
+        {/* 7-Column Grid Cells - Fully Responsive, Fits Mobile Screens Seamlessly */}
+        <div className="grid grid-cols-7 gap-1 sm:gap-2.5">
+          {emptyCells.map((_, i) => (
+            <div key={`empty-${i}`} className={`h-20 sm:h-28 rounded-xl sm:rounded-2xl border border-dashed pointer-events-none ${
+              isDark ? 'bg-slate-900/10 border-slate-800/40' : 'bg-slate-50/50 border-slate-200/50'
+            }`} />
+          ))}
+
+          {daysArray.map((day) => {
+            const dateKey = formatDateKey(year, month, day);
+            const record = attendanceRecords[dateKey] || { morning: false, evening: false, note: '' };
+            const morningAbsent = !!record.morning;
+            const eveningAbsent = !!record.evening;
+            const isFullAbsent = morningAbsent && eveningAbsent;
+            const isHalfAbsent = (morningAbsent && !eveningAbsent) || (!morningAbsent && eveningAbsent);
+            const isToday = isCurrentMonth && day === currentDay;
+
+            // Card Backgrounds
+            let cardBg = isDark
+              ? 'bg-slate-900 border-slate-800 hover:border-slate-700'
+              : 'bg-white border-slate-200 hover:border-slate-300 shadow-xs';
+
+            if (isToday) {
+              cardBg = isDark
+                ? 'bg-blue-950/40 border-[#0066FF] ring-2 ring-[#0066FF]/60'
+                : 'bg-blue-50/90 border-[#0066FF] ring-2 ring-[#0066FF]/40';
+            } else if (isFullAbsent) {
+              cardBg = isDark
+                ? 'bg-rose-950/40 border-rose-500/50'
+                : 'bg-rose-50 border-rose-200 shadow-xs';
+            } else if (isHalfAbsent) {
+              cardBg = isDark
+                ? 'bg-amber-950/40 border-amber-500/50'
+                : 'bg-amber-50 border-amber-200 shadow-xs';
+            }
+
+            const hasNote = record.note && record.note.trim() !== '';
+
+            // Text Labels: strictly 'सुबह' and 'शाम' in Devanagari
+            const morningText = lang === 'hi' ? 'सुबह' : 'Subah';
+            const eveningText = lang === 'hi' ? 'शाम' : 'Shaam';
+            const todayLabel = lang === 'hi' ? 'आज' : 'Today';
+
+            return (
               <div
-                key={i}
-                className={`py-2 rounded-xl border ${
-                  i === 0 || i === 6
-                    ? (isDark ? 'bg-amber-950/30 border-amber-500/40 text-amber-400' : 'bg-amber-50 border-amber-200 text-amber-900')
-                    : (isDark ? 'bg-slate-900 border-slate-800 text-slate-300' : 'bg-slate-100 border-slate-200 text-slate-700')
-                }`}
+                key={dateKey}
+                onClick={() => onOpenAbsenceModal(dateKey)}
+                className={`h-20 sm:h-28 rounded-xl sm:rounded-2xl p-1 sm:p-2.5 flex flex-col justify-between border transition-all cursor-pointer relative ${cardBg}`}
               >
-                {wd}
-              </div>
-            ))}
-          </div>
-
-          {/* 7-Column Grid Cells */}
-          <div className="grid grid-cols-7 gap-2.5">
-            {emptyCells.map((_, i) => (
-              <div key={`empty-${i}`} className={`h-28 rounded-2xl border border-dashed pointer-events-none ${
-                isDark ? 'bg-slate-900/10 border-slate-800/40' : 'bg-slate-50/50 border-slate-200/50'
-              }`} />
-            ))}
-
-            {daysArray.map((day) => {
-              const dateKey = formatDateKey(year, month, day);
-              const record = attendanceRecords[dateKey] || { morning: false, evening: false, note: '' };
-              const morningAbsent = !!record.morning;
-              const eveningAbsent = !!record.evening;
-              const isFullAbsent = morningAbsent && eveningAbsent;
-              const isHalfAbsent = (morningAbsent && !eveningAbsent) || (!morningAbsent && eveningAbsent);
-              const isToday = isCurrentMonth && day === currentDay;
-
-              // Card Backgrounds
-              let cardBg = isDark
-                ? 'bg-slate-900 border-slate-800 hover:border-slate-700'
-                : 'bg-white border-slate-200 hover:border-slate-300 shadow-xs';
-
-              if (isToday) {
-                cardBg = isDark
-                  ? 'bg-blue-950/40 border-[#0066FF] ring-2 ring-[#0066FF]/60'
-                  : 'bg-blue-50/90 border-[#0066FF] ring-2 ring-[#0066FF]/40';
-              } else if (isFullAbsent) {
-                cardBg = isDark
-                  ? 'bg-rose-950/40 border-rose-500/50'
-                  : 'bg-rose-50 border-rose-200 shadow-xs';
-              } else if (isHalfAbsent) {
-                cardBg = isDark
-                  ? 'bg-amber-950/40 border-amber-500/50'
-                  : 'bg-amber-50 border-amber-200 shadow-xs';
-              }
-
-              const hasNote = record.note && record.note.trim() !== '';
-
-              // Text Labels: strictly 'सुबह' and 'शाम' in Devanagari
-              const morningText = lang === 'hi' ? 'सुबह' : 'Subah';
-              const eveningText = lang === 'hi' ? 'शाम' : 'Shaam';
-              const todayLabel = lang === 'hi' ? 'आज' : 'Today';
-
-              return (
-                <div
-                  key={dateKey}
-                  onClick={() => onOpenAbsenceModal(dateKey)}
-                  className={`h-28 rounded-2xl p-2.5 flex flex-col justify-between border transition-all cursor-pointer relative ${cardBg}`}
-                >
-                  {/* Top Bar: Day Number + Today / Status Indicator */}
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5">
-                      <span className={`text-base font-black font-heading ${
-                        isToday 
-                          ? 'text-[#0066FF] dark:text-blue-400' 
-                          : isFullAbsent 
-                            ? 'text-rose-600 dark:text-rose-400'
-                            : isHalfAbsent 
-                              ? 'text-amber-700 dark:text-amber-400'
-                              : isDark ? 'text-white' : 'text-[#0F172A]'
-                      }`}>
-                        {day}
+                {/* Top Bar: Day Number + Today / Status Indicator */}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1">
+                    <span className={`text-xs sm:text-base font-black font-heading ${
+                      isToday 
+                        ? 'text-[#0066FF] dark:text-blue-400' 
+                        : isFullAbsent 
+                          ? 'text-rose-600 dark:text-rose-400'
+                          : isHalfAbsent 
+                            ? 'text-amber-700 dark:text-amber-400'
+                            : isDark ? 'text-white' : 'text-[#0F172A]'
+                    }`}>
+                      {day}
+                    </span>
+                    {isToday && (
+                      <span className="text-[9px] sm:text-[10px] bg-[#0066FF] text-white font-extrabold px-1 sm:px-1.5 py-0.2 rounded-md">
+                        {todayLabel}
                       </span>
-                      {isToday && (
-                        <span className="text-[10px] bg-[#0066FF] text-white font-extrabold px-1.5 py-0.2 rounded-md">
-                          {todayLabel}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-1">
-                      {hasNote && (
-                        <MessageSquare size={13} className="text-[#0066FF] dark:text-blue-400 shrink-0" title={record.note} />
-                      )}
-                      {isFullAbsent ? (
-                        <XCircle size={14} className="text-rose-600 dark:text-rose-400 shrink-0" />
-                      ) : isHalfAbsent ? (
-                        <AlertTriangle size={14} className="text-amber-600 dark:text-amber-400 shrink-0" />
-                      ) : (
-                        <CheckCircle2 size={14} className="text-[#0066FF] dark:text-blue-400 shrink-0" />
-                      )}
-                    </div>
+                    )}
                   </div>
 
-                  {/* Shift Buttons inside Cell - Amber for Morning, Blue for Evening, Red for Absent. WHITE Font, NO EMOJIS */}
-                  <div className="flex flex-col gap-1.5 my-auto">
-                    {/* Morning Shift Pill */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onRequestShiftToggle(dateKey, 'morning', morningAbsent);
-                      }}
-                      className={`h-7.5 w-full rounded-lg px-2 text-xs font-black flex items-center justify-center transition-all text-white shadow-xs ${
-                        morningAbsent
-                          ? 'bg-rose-600 hover:bg-rose-700'
-                          : 'bg-amber-500 hover:bg-amber-600'
-                      }`}
-                      title={lang === 'hi' ? 'सुबह की हाज़री (तप करें)' : 'Morning Shift'}
-                    >
-                      <span className="truncate tracking-wide">{morningAbsent ? `❌ ${morningText}` : morningText}</span>
-                    </button>
-
-                    {/* Evening Shift Pill */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onRequestShiftToggle(dateKey, 'evening', eveningAbsent);
-                      }}
-                      className={`h-7.5 w-full rounded-lg px-2 text-xs font-black flex items-center justify-center transition-all text-white shadow-xs ${
-                        eveningAbsent
-                          ? 'bg-rose-600 hover:bg-rose-700'
-                          : 'bg-[#0066FF] hover:bg-[#0052cc]'
-                      }`}
-                      title={lang === 'hi' ? 'शाम की हाज़री (तप करें)' : 'Evening Shift'}
-                    >
-                      <span className="truncate tracking-wide">{eveningAbsent ? `❌ ${eveningText}` : eveningText}</span>
-                    </button>
+                  <div className="flex items-center gap-0.5 sm:gap-1">
+                    {hasNote && (
+                      <MessageSquare className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-[#0066FF] dark:text-blue-400 shrink-0" title={record.note} />
+                    )}
+                    {isFullAbsent ? (
+                      <XCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
+                    ) : isHalfAbsent ? (
+                      <AlertTriangle className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                    ) : (
+                      <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#0066FF] dark:text-blue-400 shrink-0" />
+                    )}
                   </div>
                 </div>
-              );
-            })}
-          </div>
+
+                {/* Shift Buttons inside Cell - Amber for Morning, Blue for Evening, Red for Absent */}
+                <div className="flex flex-col gap-0.5 sm:gap-1.5 my-auto w-full">
+                  {/* Morning Shift Pill */}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRequestShiftToggle(dateKey, 'morning', morningAbsent);
+                    }}
+                    className={`h-5.5 sm:h-7.5 w-full rounded-md sm:rounded-lg px-0.5 sm:px-2 text-[9px] sm:text-xs font-black flex items-center justify-center transition-all text-white shadow-xs ${
+                      morningAbsent
+                        ? 'bg-rose-600 hover:bg-rose-700'
+                        : 'bg-amber-500 hover:bg-amber-600'
+                    }`}
+                    title={lang === 'hi' ? 'सुबह की हाज़री (तप करें)' : 'Morning Shift'}
+                  >
+                    <span className="truncate tracking-tighter sm:tracking-wide">
+                      {morningAbsent ? `❌ ${morningText}` : morningText}
+                    </span>
+                  </button>
+
+                  {/* Evening Shift Pill */}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRequestShiftToggle(dateKey, 'evening', eveningAbsent);
+                    }}
+                    className={`h-5.5 sm:h-7.5 w-full rounded-md sm:rounded-lg px-0.5 sm:px-2 text-[9px] sm:text-xs font-black flex items-center justify-center transition-all text-white shadow-xs ${
+                      eveningAbsent
+                        ? 'bg-rose-600 hover:bg-rose-700'
+                        : 'bg-[#0066FF] hover:bg-[#0052cc]'
+                    }`}
+                    title={lang === 'hi' ? 'शाम की हाज़री (तप करें)' : 'Evening Shift'}
+                  >
+                    <span className="truncate tracking-tighter sm:tracking-wide">
+                      {eveningAbsent ? `❌ ${eveningText}` : eveningText}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     );
@@ -237,7 +239,7 @@ export default function AttendanceCalendar({
         return (
           <div
             key={dateKey}
-            className={`wm-card rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 transition-all ${
+            className={`wm-card rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 transition-all ${
               isToday ? 'ring-2 ring-[#0066FF]/60' : ''
             }`}
           >
@@ -328,15 +330,15 @@ export default function AttendanceCalendar({
   );
 
   return (
-    <div className="wm-card rounded-2xl p-5 mb-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+    <div className="wm-card rounded-2xl p-2.5 sm:p-5 mb-6 border border-slate-200 dark:border-slate-800 shadow-sm">
       {/* Calendar Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 sm:mb-5 pb-3 sm:pb-4 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-slate-800 border border-blue-100 dark:border-slate-700 text-[#0066FF] dark:text-blue-400 flex items-center justify-center shrink-0">
-            <CalendarIcon size={22} className="stroke-[2.2px]" />
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-50 dark:bg-slate-800 border border-blue-100 dark:border-slate-700 text-[#0066FF] dark:text-blue-400 flex items-center justify-center shrink-0">
+            <CalendarIcon className="w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[2.2px]" />
           </div>
           <div>
-            <h2 className={`text-lg sm:text-xl font-black font-heading leading-tight ${isDark ? 'text-white' : 'text-[#0F172A]'}`}>
+            <h2 className={`text-base sm:text-xl font-black font-heading leading-tight ${isDark ? 'text-white' : 'text-[#0F172A]'}`}>
               {monthName} {year} Calendar
             </h2>
             <p className={`text-xs font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>

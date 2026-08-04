@@ -199,7 +199,7 @@ export default function App() {
       />
 
       {/* Main Content Area */}
-      <main className="max-w-7xl mx-auto px-4 py-6 sm:py-8">
+      <main className="max-w-7xl mx-auto px-2.5 sm:px-4 py-4 sm:py-8">
         
         {/* Today's Quick Action Attendance Tile */}
         <TodayQuickCard
